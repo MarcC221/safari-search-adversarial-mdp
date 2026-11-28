@@ -89,9 +89,4 @@ the exact settings that produced them. The same settings and seed always give th
 | `mdp_sweep_p_stuck` (.csv and .png) | the A* plan in the random world against the MDP policy, for `P_STUCK` from 0 to 0.8 |
 | `across_lenses` | the same morning seen by the three lenses: route, minutes, fords crossed, photos |
 
-## Notes
 
-- Pygame is not on the brief's list of allowed libraries (numpy, pandas, matplotlib, pytest): it needs the
-  instructor's approval. It only draws; no algorithm uses it.
-- No library implements any of the course's algorithms here: search, minimax, alpha-beta, expectimax,
-  value iteration and policy iteration are all written in the notebook.
