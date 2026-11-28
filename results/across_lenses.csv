@@ -1,0 +1,4 @@
+lens,assumes,route from the lodge,minutes,fords crossed,photos
+Search (A*),"no rival, fords never fail",lodge > spring > meadow > forest > meadow > plains > marsh > plains > riverbank > waterhole > saltpan > gate > lodge,131,2,4 of 4
+MDP (P_STUCK 0.4),"no rival, fords can fail",lodge > waterhole > saltpan > thicket > pool > dunes > marsh > plains > meadow > forest > acacias > spring > lodge,135,0,4 of 4
+Game (minimax vs smart rival),"a rival, sunset at 90, fords never fail",lodge > waterhole > lodge > spring > acacias > forest > meadow > spring > lodge,90,1,2 of 4 (score +1)

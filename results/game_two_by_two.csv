@@ -1,0 +1,5 @@
+you assume,rival really is,mean score (you - rival),won,tied,lost
+minimax,optimal,0.23333333333333334,15,5,10
+minimax,random,1.9,28,2,0
+expectimax,optimal,-0.1,12,3,15
+expectimax,random,2.066666666666667,28,2,0

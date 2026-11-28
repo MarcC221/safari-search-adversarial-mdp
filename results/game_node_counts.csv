@@ -1,0 +1,4 @@
+depth,minimax nodes,alpha-beta nodes,same move and value
+2,71,55,True
+4,853,412,True
+6,9850,2840,True

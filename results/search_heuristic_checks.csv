@@ -1,0 +1,10 @@
+instance,heuristic,consistent,0 at goal,admissible
+small,h1,True,True,True
+small,h2,True,True,True
+small,h_bad,False,True,False
+medium,h1,True,True,True
+medium,h2,True,True,True
+medium,h_bad,False,True,False
+large,h1,True,True,implied (consistent + 0 at goal)
+large,h2,True,True,implied (consistent + 0 at goal)
+large,h_bad,False,True,implied (consistent + 0 at goal)

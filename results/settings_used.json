@@ -1,0 +1,316 @@
+{
+ "PLACES": {
+  "gate": [
+   0,
+   6
+  ],
+  "lodge": [
+   3,
+   6
+  ],
+  "kopje": [
+   1,
+   9
+  ],
+  "hills": [
+   2,
+   12
+  ],
+  "acacias": [
+   5,
+   10
+  ],
+  "spring": [
+   6,
+   7.5
+  ],
+  "waterhole": [
+   5,
+   4.5
+  ],
+  "saltpan": [
+   1,
+   2.5
+  ],
+  "thicket": [
+   4,
+   0.5
+  ],
+  "meadow": [
+   9.5,
+   8.5
+  ],
+  "plains": [
+   10,
+   5.5
+  ],
+  "forest": [
+   10,
+   11.5
+  ],
+  "baobab": [
+   12.5,
+   13
+  ],
+  "lake": [
+   14,
+   9
+  ],
+  "marsh": [
+   13,
+   4
+  ],
+  "riverbank": [
+   9,
+   3
+  ],
+  "pool": [
+   9.5,
+   0.5
+  ],
+  "dunes": [
+   12.5,
+   0.5
+  ],
+  "ridge": [
+   15,
+   6.5
+  ]
+ },
+ "ROADS": [
+  [
+   "gate",
+   "lodge",
+   8
+  ],
+  [
+   "gate",
+   "kopje",
+   8
+  ],
+  [
+   "gate",
+   "saltpan",
+   10
+  ],
+  [
+   "lodge",
+   "kopje",
+   10
+  ],
+  [
+   "lodge",
+   "spring",
+   9
+  ],
+  [
+   "lodge",
+   "waterhole",
+   7
+  ],
+  [
+   "kopje",
+   "hills",
+   8
+  ],
+  [
+   "kopje",
+   "acacias",
+   11
+  ],
+  [
+   "hills",
+   "acacias",
+   10
+  ],
+  [
+   "acacias",
+   "spring",
+   7
+  ],
+  [
+   "spring",
+   "waterhole",
+   8
+  ],
+  [
+   "waterhole",
+   "thicket",
+   11
+  ],
+  [
+   "saltpan",
+   "thicket",
+   10
+  ],
+  [
+   "waterhole",
+   "saltpan",
+   12
+  ],
+  [
+   "meadow",
+   "forest",
+   8
+  ],
+  [
+   "meadow",
+   "plains",
+   8
+  ],
+  [
+   "meadow",
+   "lake",
+   12
+  ],
+  [
+   "forest",
+   "baobab",
+   8
+  ],
+  [
+   "baobab",
+   "lake",
+   11
+  ],
+  [
+   "lake",
+   "ridge",
+   7
+  ],
+  [
+   "ridge",
+   "marsh",
+   9
+  ],
+  [
+   "plains",
+   "marsh",
+   9
+  ],
+  [
+   "plains",
+   "riverbank",
+   7
+  ],
+  [
+   "riverbank",
+   "pool",
+   7
+  ],
+  [
+   "pool",
+   "dunes",
+   8
+  ],
+  [
+   "dunes",
+   "marsh",
+   9
+  ],
+  [
+   "spring",
+   "meadow",
+   8
+  ],
+  [
+   "waterhole",
+   "riverbank",
+   9
+  ],
+  [
+   "thicket",
+   "pool",
+   11
+  ],
+  [
+   "acacias",
+   "forest",
+   11
+  ]
+ ],
+ "FORDS": [
+  [
+   "spring",
+   "meadow"
+  ],
+  [
+   "waterhole",
+   "riverbank"
+  ]
+ ],
+ "ANIMALS": {
+  "lion": "kopje",
+  "wild dog": "hills",
+  "giraffe": "acacias",
+  "elephant": "waterhole",
+  "zebra": "saltpan",
+  "rhino": "thicket",
+  "cheetah": "plains",
+  "leopard": "forest",
+  "flamingo": "lake",
+  "buffalo": "marsh",
+  "crocodile": "riverbank",
+  "hippo": "pool"
+ },
+ "PHOTO_TIME": {
+  "lion": 5,
+  "wild dog": 8,
+  "giraffe": 3,
+  "elephant": 4,
+  "zebra": 3,
+  "rhino": 12,
+  "cheetah": 6,
+  "leopard": 15,
+  "flamingo": 3,
+  "buffalo": 4,
+  "crocodile": 5,
+  "hippo": 4
+ },
+ "PHOTO_REWARD": {
+  "lion": 30,
+  "wild dog": 25,
+  "giraffe": 10,
+  "elephant": 20,
+  "zebra": 10,
+  "rhino": 35,
+  "cheetah": 25,
+  "leopard": 40,
+  "flamingo": 10,
+  "buffalo": 15,
+  "crocodile": 15,
+  "hippo": 15
+ },
+ "LODGE": "lodge",
+ "KM_TIME": 2,
+ "SMALL": [
+  "elephant",
+  "leopard"
+ ],
+ "MEDIUM": [
+  "buffalo",
+  "elephant",
+  "leopard",
+  "zebra"
+ ],
+ "LARGE": [
+  "lion",
+  "giraffe",
+  "elephant",
+  "zebra",
+  "rhino",
+  "cheetah",
+  "leopard",
+  "buffalo",
+  "crocodile",
+  "hippo"
+ ],
+ "P_STUCK": 0.4,
+ "GAMMA": 0.995,
+ "DAY_REWARD": 200,
+ "SUNSET": 90,
+ "DEPTH": 4,
+ "GAMES": 30,
+ "DAYS": 500,
+ "SEED": 42
+}

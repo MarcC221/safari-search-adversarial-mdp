@@ -1,0 +1,22 @@
+algorithm,instance,minutes,drives,expanded
+dfs,small,214,21,23
+dfs,medium,326,33,36
+dfs,large,638,62,62
+bfs,small,82,7,61
+bfs,medium,131,12,271
+bfs,large,181,13,7847
+ucs,small,75,7,63
+ucs,medium,131,12,271
+ucs,large,181,13,10318
+greedy h2,small,77,7,7
+greedy h2,medium,144,13,29
+greedy h2,large,235,20,105
+astar h1,small,75,7,42
+astar h1,medium,131,12,227
+astar h1,large,181,13,6675
+astar h2,small,75,7,24
+astar h2,medium,131,12,145
+astar h2,large,181,13,4147
+astar h_bad,small,75,7,20
+astar h_bad,medium,132,12,60
+astar h_bad,large,213,17,393
