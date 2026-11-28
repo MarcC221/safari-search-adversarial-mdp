@@ -120,6 +120,26 @@ def game_experiments(nb):
          "game_two_by_two")
 
 
+def fh_mdp_experiments(nb):
+    start = (nb["LODGE"], ())
+    rows, V_fh_default = [], None
+    for p_stuck in [0.0, 0.2, 0.4, 0.6, 0.8]:
+        V_fh_p = nb["fh_value_iteration"](p_stuck)
+        V_inf_p = nb["value_iteration"](p_stuck)[0]
+        rows.append((p_stuck, V_fh_p[start][nb["SUNSET"]], V_inf_p[start]))
+        if p_stuck == nb["P_STUCK"]:
+            V_fh_default = V_fh_p
+    save(pd.DataFrame(rows, columns=["P_STUCK", "FH-MDP V(start)", "Inf-MDP V(start)"]),
+         "fh_mdp_vs_inf")
+
+    for t, label in [(nb["SUNSET"], "full_day"), (30, "30min")]:
+        policy = nb["fh_best_actions"](V_fh_default, nb["P_STUCK"], t)
+        nb["draw"](f"FH-MDP policy at t={t} remaining (P_STUCK={nb['P_STUCK']})",
+                   arrows={s[0]: a for s, a in policy.items() if s[1] == ()},
+                   animals=nb["MDP_ANIMALS"])
+        save_figure(f"fh_mdp_policy_{label}")
+
+
 def mdp_experiments(nb):
     start = (nb["LODGE"], ())
     V, changes = nb["value_iteration"](nb["P_STUCK"])
@@ -196,7 +216,7 @@ def main():
     args = ap.parse_args()
 
     nb = load({"SEED": args.seed} if args.seed is not None else None)
-    plt.show = lambda *a, **k: None
+    plt.show = lambda *_: None
     OUT = args.out
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "settings_used.json"), "w", encoding="utf-8") as f:
@@ -205,6 +225,7 @@ def main():
     search_experiments(nb)
     game_experiments(nb)
     mdp_experiments(nb)
+    fh_mdp_experiments(nb)
     across_lenses(nb)
     print(f"\nall tables (.csv) and figures (.png) written to {OUT}/")
 

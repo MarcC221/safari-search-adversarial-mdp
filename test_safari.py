@@ -47,7 +47,7 @@ def test_large_instance_has_10000_states_and_astar_beats_ucs(nb):
 
 def test_every_route_drives_on_real_roads(nb):
     for method in ["dfs", "bfs", "ucs", "astar"]:
-        g, route, _ = nb["search"](nb["MEDIUM"], method, nb["h2"])
+        _, route, _ = nb["search"](nb["MEDIUM"], method, nb["h2"])
         assert route[0] == route[-1] == nb["LODGE"]
         for i in range(len(route) - 1):
             assert route[i + 1] in nb["NEIGHBOURS"][route[i]]
@@ -96,6 +96,47 @@ def test_mdp_avoids_the_fords_when_they_are_risky(nb):
         fords += nb["is_ford"](s[0], policy[s])
         _, s, _, _ = nb["transitions"](s, policy[s], 0.8)[0]
     assert fords == 0
+
+
+def test_alphabeta_with_move_ordering_visits_fewer_nodes_than_minimax(nb):
+    total_mm, total_ab = 0, 0
+    for start_you, start_rival in nb["starts"][:5]:
+        state = (start_you, 0, start_rival, 0, (), ())
+        nb["nodes"] = 0
+        nb["best_move"](state, "minimax", 6)
+        total_mm += nb["nodes"]
+        nb["nodes"] = 0
+        nb["best_move"](state, "alphabeta", 6)
+        total_ab += nb["nodes"]
+    assert total_ab < total_mm
+
+
+def test_fh_transition_probabilities_sum_to_one(nb):
+    for s in nb["STATES"]:
+        for a in nb["mdp_actions"](s):
+            outcomes = nb["fh_transitions"](s, a, nb["P_STUCK"], nb["SUNSET"])
+            if outcomes:
+                assert sum(p for p, _, _, _ in outcomes) == pytest.approx(1)
+
+
+def test_fh_avoids_fords_when_time_is_short(nb):
+    V_fh = nb["fh_value_iteration"](0.8)
+    s, t, fords = (nb["LODGE"], ()), 20, 0
+    while True:
+        pi = nb["fh_best_actions"](V_fh, 0.8, t)
+        if s not in pi:
+            break
+        a = pi[s]
+        fords += nb["is_ford"](s[0], a)
+        _, s, _, dt = nb["fh_transitions"](s, a, 0.8, t)[0]
+        t -= dt
+    assert fords == 0
+
+
+def test_fh_v_start_is_positive(nb):
+    V_fh = nb["fh_value_iteration"](nb["P_STUCK"])
+    start = (nb["LODGE"], ())
+    assert V_fh[start][nb["SUNSET"]] > 0
 
 
 def test_same_seed_gives_the_same_numbers(nb):
