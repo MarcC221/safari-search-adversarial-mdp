@@ -8,8 +8,8 @@ bridges are safe but further away. The same day is modelled three times, each le
 | Lens | What it adds | Algorithms |
 |---|---|---|
 | 1. Search | nothing: one jeep, every drive works | DFS, BFS, UCS, greedy, A* (one generic graph search); heuristics h1 (straight line), h2 (real driving time), h_bad (inadmissible) |
-| 2. Adversarial | a rival jeep after the same animals; the first to call an animal on the radio gets it; photos count only back at the lodge by sunset | minimax, alpha-beta, expectimax (depth-limited) |
-| 3. MDP | the jeep can get stuck at a ford (probability `P_STUCK`); each photo earns a reward | value iteration, policy iteration |
+| 2. Adversarial | a rival jeep after the same animals; the first to call an animal on the radio gets it; photos count only back at the lodge by sunset | minimax, alpha-beta (with move ordering), expectimax (depth-limited) |
+| 3. MDP | the jeep can get stuck at a ford (probability `P_STUCK`); each photo earns a reward | value iteration, policy iteration, finite-horizon MDP (backward induction) |
 
 ## Files
 
@@ -88,5 +88,6 @@ the exact settings that produced them. The same settings and seed always give th
 | `mdp_solve`, `mdp_convergence.png`, `mdp_policy.png` | value and policy iteration agree; convergence; the optimal policy |
 | `mdp_sweep_p_stuck` (.csv and .png) | the A* plan in the random world against the MDP policy, for `P_STUCK` from 0 to 0.8 |
 | `across_lenses` | the same morning seen by the three lenses: route, minutes, fords crossed, photos |
+| `fh_mdp_vs_inf`, `fh_mdp_policy_full_day.png`, `fh_mdp_policy_30min.png` | finite-horizon MDP: expected return vs infinite-horizon across P_STUCK; policy at full day and near sunset |
 
 
