@@ -1,4 +1,7 @@
-depth,minimax nodes,alpha-beta nodes,same move and value
-2,71,51,True
-4,853,271,True
-6,9850,1295,True
+depth,root value (mean of 5 starts),minimax nodes,alpha-beta + ordering nodes,same move and value
+1,-0.2,16,16,True
+2,-0.2,71,51,True
+3,-0.3,254,141,True
+4,-0.3,853,271,True
+5,-0.4,2921,538,True
+6,-0.5,9850,1295,True

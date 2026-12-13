@@ -9,6 +9,9 @@ import argparse
 import json
 import math
 import os
+import random
+import statistics
+import time
 from itertools import permutations
 
 import matplotlib
@@ -30,6 +33,14 @@ def save(table, name):
 def save_figure(name):
     plt.savefig(os.path.join(OUT, name + ".png"), bbox_inches="tight", dpi=120)
     plt.close("all")
+
+
+def trimmed(path):
+    """Read a saved figure without its white margins (so panels can sit side by side at a readable size)."""
+    from PIL import Image, ImageChops
+    im = Image.open(path).convert("RGB")
+    box = ImageChops.difference(im, Image.new("RGB", im.size, "white")).getbbox()
+    return plt.imread(path)[box[1]:box[3], box[0]:box[2]] if box else plt.imread(path)
 
 
 def brute_force(nb, animals):
@@ -57,17 +68,34 @@ def check_heuristic(nb, h, animals, exact):
 
 
 def search_experiments(nb):
+    nb["draw"]("The reserve (green = lodge, gold = animals of the large list, dashed = fords, blue band = river)")
+    save_figure("reserve_map")
+
     instances = {"small": nb["SMALL"], "medium": nb["MEDIUM"], "large": nb["LARGE"]}
-    save(pd.DataFrame([(name, len(animals), len(nb["all_states"](animals))) for name, animals in instances.items()],
-                      columns=["instance", "animals", "reachable states"]), "search_states")
+    rows = []
+    for name, animals in instances.items():
+        states = nb["all_states"](animals)
+        branching = [len(nb["actions"](s, animals)) for s in states]
+        rows.append((name, len(animals), len(nb["PLACES"]) * 2 ** len(animals), len(states),
+                     round(sum(branching) / len(branching), 2), max(branching)))
+    save(pd.DataFrame(rows, columns=["instance", "animals", "upper bound (places x 2^animals)", "reachable states",
+                                     "mean branching factor", "max branching factor"]), "search_states")
 
     rows = []
     for method, hname in [("dfs", None), ("bfs", None), ("ucs", None), ("greedy", "h2"),
                           ("astar", "h1"), ("astar", "h2"), ("astar", "h_bad")]:
         for name, animals in instances.items():
-            g, route, expanded = nb["search"](animals, method, nb[hname] if hname else None)
-            rows.append((method + (" " + hname if hname else ""), name, g, len(route) - 1, expanded))
-    save(pd.DataFrame(rows, columns=["algorithm", "instance", "minutes", "drives", "expanded"]), "search_algorithms")
+            h = nb[hname] if hname else None
+            g, route, expanded = nb["search"](animals, method, h)
+            times = []
+            for _ in range(5):  # median of 5 runs; machine-dependent, unlike every other number
+                t0 = time.perf_counter()
+                nb["search"](animals, method, h)
+                times.append((time.perf_counter() - t0) * 1000)
+            rows.append((method + (" " + hname if hname else ""), name, g, len(route) - 1, expanded,
+                         round(statistics.median(times), 2)))
+    save(pd.DataFrame(rows, columns=["algorithm", "instance", "minutes", "drives", "expanded", "time (ms)"]),
+         "search_algorithms")
 
     rows = []
     for name, animals in instances.items():
@@ -92,23 +120,49 @@ def search_experiments(nb):
     nb["draw"](f"A* route, large instance: {g} minutes", route=route)
     save_figure("search_route_large")
 
+    panels = []
+    for method, hname, label in [("astar", "h2", "A* (h2)"), ("greedy", "h2", "greedy (h2)"),
+                                 ("astar", "h_bad", "A* (h_bad)")]:
+        g, route, expanded = nb["search"](nb["LARGE"], method, nb[hname])
+        nb["draw"](f"{label}: {g} minutes, {expanded} expanded", route=route)
+        save_figure(f"_panel_{method}_{hname}")
+        panels.append(os.path.join(OUT, f"_panel_{method}_{hname}.png"))
+    fig, axes = plt.subplots(1, 3, figsize=(18, 5.2), gridspec_kw={"wspace": 0.02})
+    for ax, path in zip(axes, panels):
+        ax.imshow(trimmed(path))
+        ax.axis("off")
+        os.remove(path)
+    plt.tight_layout()
+    save_figure("search_plans_large")
+
 
 def game_experiments(nb):
     rows = []
-    for depth in [2, 4, 6]:
-        counts, same = {"minimax": 0, "alphabeta": 0}, True
+    methods = ["minimax", "alphabeta"]
+    for depth in [1, 2, 3, 4, 5, 6]:
+        counts, same, roots = {m: 0 for m in methods}, True, []
         for start_you, start_rival in nb["starts"][:5]:
             state = (start_you, 0, start_rival, 0, (), ())
             moves = {}
-            for method in counts:
+            for method in methods:
                 nb["nodes"] = 0
                 moves[method] = nb["best_move"](state, method, depth)
                 counts[method] += nb["nodes"]
-            same = same and moves["minimax"][0] == moves["alphabeta"][0] \
-                and abs(moves["minimax"][1] - moves["alphabeta"][1]) < 1e-9
-        rows.append((depth, counts["minimax"], counts["alphabeta"], same))
-    save(pd.DataFrame(rows, columns=["depth", "minimax nodes", "alpha-beta nodes", "same move and value"]),
-         "game_node_counts")
+            roots.append(moves["minimax"][1])
+            same = same and all(moves[m][0] == moves["minimax"][0] and abs(moves[m][1] - moves["minimax"][1]) < 1e-9
+                                for m in methods)
+        rows.append((depth, round(sum(roots) / len(roots), 2), counts["minimax"], counts["alphabeta"], same))
+    table = pd.DataFrame(rows, columns=["depth", "root value (mean of 5 starts)", "minimax nodes",
+                                        "alpha-beta + ordering nodes", "same move and value"])
+    save(table, "game_node_counts")
+    plt.figure(figsize=(6, 3.5))
+    for col, label in [("minimax nodes", "minimax"), ("alpha-beta + ordering nodes", "alpha-beta (with move ordering)")]:
+        plt.semilogy(table["depth"], table[col], marker="o", label=label)
+    plt.xlabel("depth limit")
+    plt.ylabel("nodes visited (5 starts, log scale)")
+    plt.legend()
+    plt.grid(alpha=0.3)
+    save_figure("game_nodes_vs_depth")
 
     rows = []
     for you in ["minimax", "expectimax"]:
@@ -160,6 +214,55 @@ def mdp_experiments(nb):
     nb["draw"](f"Best road from each place, no photos yet (P_STUCK = {nb['P_STUCK']})",
                arrows={s[0]: a for s, a in policy.items() if s[1] == ()}, animals=nb["MDP_ANIMALS"])
     save_figure("mdp_policy")
+
+    s_ford = ("spring", ())
+    save(pd.DataFrame([(f"{s_ford}", "meadow", p, f"{nxt}", round(reward, 2), t)
+                       for p, nxt, reward, t in nb["transitions"](s_ford, "meadow", nb["P_STUCK"])],
+                      columns=["state", "action", "probability", "next state", "reward", "minutes"]),
+         "mdp_transition_example")
+
+    fig_paths = []
+    for p_stuck in [0.0, nb["P_STUCK"]]:
+        pol = nb["best_actions"](nb["value_iteration"](p_stuck)[0], p_stuck)
+        nb["draw"](f"MDP policy, no photos yet (P_STUCK = {p_stuck})",
+                   arrows={s[0]: a for s, a in pol.items() if s[1] == ()}, animals=nb["MDP_ANIMALS"])
+        save_figure(f"_policy_{p_stuck}")
+        fig_paths.append(os.path.join(OUT, f"_policy_{p_stuck}.png"))
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6), gridspec_kw={"wspace": 0.02})
+    for ax, path in zip(axes, fig_paths):
+        ax.imshow(trimmed(path))
+        ax.axis("off")
+        os.remove(path)
+    plt.tight_layout()
+    save_figure("mdp_policy_two_values")
+
+    def days_as_planned(policy, p_stuck):
+        """Share of DAYS simulated days that never get stuck at a ford (the day goes as planned)."""
+        rng, good = random.Random(nb["SEED"]), 0
+        for _ in range(nb["DAYS"]):
+            s, stuck = start, False
+            while s != "home":
+                outcomes = nb["transitions"](s, policy[s], p_stuck)
+                k = rng.choices(range(len(outcomes)), weights=[o[0] for o in outcomes])[0]
+                stuck = stuck or k == 1
+                s = outcomes[k][1]
+            good += not stuck
+        return good / nb["DAYS"]
+
+    def fords_on_policy(policy):
+        s, count = start, 0
+        while s != "home":
+            count += nb["is_ford"](s[0], policy[s])
+            s = nb["transitions"](s, policy[s], 0.0)[0][1]
+        return count
+
+    rows = []
+    for p_stuck in [0.0, 0.2, 0.4, 0.6, 0.8]:
+        mdp_policy = nb["best_actions"](nb["value_iteration"](p_stuck)[0], p_stuck)
+        rows.append((p_stuck, days_as_planned(mdp_policy, p_stuck), days_as_planned(nb["astar_plan"], p_stuck),
+                     fords_on_policy(mdp_policy)))
+    save(pd.DataFrame(rows, columns=["P_STUCK", "MDP days as planned", "A* days as planned", "fords on MDP route"]),
+         "mdp_success_rates")
 
     rows = []
     for p_stuck in [0.0, 0.2, 0.4, 0.6, 0.8]:
