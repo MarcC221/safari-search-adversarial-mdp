@@ -1,4 +1,4 @@
-instance,animals,reachable states
-small,2,72
-medium,4,272
-large,10,11122
+instance,animals,upper bound (places x 2^animals),reachable states,mean branching factor,max branching factor
+small,2,76,72,3.11,5
+medium,4,304,272,3.12,5
+large,10,19456,11122,3.12,5

@@ -1,0 +1,6 @@
+P_STUCK,MDP days as planned,A* days as planned,fords on MDP route
+0.0,1.0,1.0,2
+0.2,0.81,0.666,1
+0.4,1.0,0.354,0
+0.6,1.0,0.16,0
+0.8,1.0,0.048,0
